@@ -1,0 +1,330 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Truck Mitraa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: one phone column. Number plate, big type buttons, amount, Save, today's list. */
+:root{
+  --bg:#edf0ef; --surface:#ffffff; --fg:#14202b; --muted:#526270; --line:#c3ccd0;
+  --accent:#f7b500; --accent-fg:#14202b; --ok:#0c6345; --ok-bg:#ddf0e6;
+  --danger:#a3261b; --warn-bg:#fff0c2;
+  --display:"Barlow Semi Condensed","Arial Narrow",sans-serif;
+  --body:"Barlow",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10171d; --surface:#1a242d; --fg:#eef2f4; --muted:#a4b2bd; --line:#36454f;
+  --ok:#7ad9ad; --ok-bg:#143629; --danger:#ff9e92; --warn-bg:#3b3112; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10171d; --surface:#1a242d; --fg:#eef2f4; --muted:#a4b2bd; --line:#36454f;
+  --ok:#7ad9ad; --ok-bg:#143629; --danger:#ff9e92; --warn-bg:#3b3112; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.4 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 40px}
+main{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:default;opacity:.55}
+:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+h1,h2{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-size:26px;line-height:1.1}
+h2{font-size:19px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.plate{background:var(--accent);color:var(--accent-fg);border:2px solid #14202b;border-radius:6px;
+  font:700 18px var(--display);letter-spacing:.06em;padding:6px 12px;min-height:44px}
+.row{display:flex;gap:8px}
+.row>input{flex:1;min-width:0}
+.field{background:var(--surface);border:2px solid var(--line);border-radius:8px;padding:10px 12px;min-height:48px}
+.plain{background:var(--surface);border:2px solid var(--line);border-radius:8px;padding:8px 14px;min-height:44px;font-weight:600}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:2px solid var(--line)}
+.tabs button{background:none;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;padding:10px;font:600 18px var(--display);color:var(--muted)}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+form{display:flex;flex-direction:column;gap:14px;margin:0}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend,.label{font-weight:600;padding:0;margin-bottom:8px;display:block}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.types button{min-height:56px;background:var(--surface);border:2px solid var(--line);border-radius:8px;
+  font:600 17px/1.1 var(--display);padding:6px 4px}
+.types button.add{border-style:dashed;color:var(--muted)}
+.own{display:flex;flex-wrap:wrap;gap:8px}
+.types button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:#14202b;box-shadow:inset 0 0 0 1px #14202b}
+.amount{display:flex;align-items:center;gap:6px;background:var(--surface);border:2px solid var(--line);border-radius:8px;padding:0 14px}
+.amount:focus-within{border-color:var(--fg)}
+.amount span{font:700 34px var(--display);color:var(--muted)}
+.amount input{flex:1;min-width:0;border:0;background:none;outline:0;font:700 40px var(--display);padding:8px 0;font-variant-numeric:tabular-nums}
+.pay{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pay button{background:var(--surface);border:2px solid var(--line);border-radius:8px;min-height:44px;font-weight:600}
+.pay button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.save{background:var(--accent);color:var(--accent-fg);border:2px solid #14202b;border-radius:10px;min-height:60px;font:700 23px var(--display)}
+.msg{border-radius:8px;padding:10px 12px;font-weight:500;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.msg.ok{background:var(--ok-bg);color:var(--ok)}
+.msg.bad{background:var(--warn-bg);color:var(--fg)}
+section{display:flex;flex-direction:column;gap:8px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.big{font:700 34px var(--display);font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair>div{background:var(--surface);border-radius:8px;padding:10px 12px;min-width:0;overflow-wrap:anywhere}
+.pair small{color:var(--muted);display:block;font-weight:600}
+ul{list-style:none;margin:0;padding:0;background:var(--surface);border-radius:8px}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px;border-top:1px solid var(--line);align-items:center}
+li:first-child{border-top:0}
+li b{font:600 18px var(--display)}
+li .sum{font:700 19px var(--display);text-align:right;font-variant-numeric:tabular-nums}
+li .meta{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+li.gone b,li.gone .sum{text-decoration:line-through;color:var(--muted)}
+li button{justify-self:end;background:none;border:0;color:var(--danger);font-weight:600;min-height:36px;padding:4px 0 4px 12px}
+.bar{grid-column:1/-1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.empty{color:var(--muted);background:var(--surface);border-radius:8px;padding:14px 12px}
+.note{color:var(--muted);font-size:14px;margin:0}
+[hidden]{display:none!important}body{margin:0}select{font:inherit;color:inherit}
+.dp{position:relative;display:block;cursor:pointer}.dp input{position:absolute;inset:0;width:100%;opacity:0}table{border-collapse:collapse;font-size:14px;width:100%}td,th{border-bottom:1px solid #8886;padding:6px;text-align:right;white-space:nowrap}td:nth-child(-n+3),th:nth-child(-n+3){text-align:left}.col{display:flex;flex-direction:column;gap:12px}</style></head><body><main>
+<header><h1>Truck Mitraa</h1><button class="plain" id="out" hidden>Sign out</button></header>
+<p class="note" id="who"></p><div class="msg bad" id="msg" role="alert" hidden></div>
+<form id="login" hidden><input class="field" id="email" type="email" autocomplete="username" placeholder="Email" aria-label="Email" required>
+<input class="field" id="password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required><button class="save">Sign in</button></form>
+<div id="app" hidden style="display:flex;flex-direction:column;gap:16px">
+<button type="button" class="plain" id="tab" hidden>Credit Supplier Ledger</button><div id="ledger" class="col" hidden></div><div id="main" class="col"><form id="form" novalidate><fieldset><legend>1. Tap the type</legend><div class="types" id="types"></div></fieldset>
+<div id="typeBox" hidden><div class="row"><input class="field" id="typeName" maxlength="24" placeholder="New type, such as Tyre" aria-label="New type"><button type="button" class="plain" id="typeAdd">Add</button></div><div id="manage" class="col"></div></div>
+<div><label class="label" for="amount">2. Enter the amount</label><div class="amount"><span>₹</span><input id="amount" inputmode="decimal" placeholder="0"></div></div>
+<input class="field" id="vehicle" maxlength="15" placeholder="Vehicle number" aria-label="Vehicle number">
+<select class="field" id="pay" aria-label="Paid by"><option>Cash</option><option>UPI</option><option>Bank</option><option>Credit</option></select><label class="field dp"><span id="dateTxt"></span> 📅<input type="date" id="date" aria-label="Expense date"></label><input class="field" id="desc" maxlength="200" placeholder="Description" aria-label="Description">
+<input class="field" id="bill" maxlength="40" placeholder="Bill / reference number (optional)" aria-label="Bill number">
+<div id="credit" class="col" hidden><b>Create / Select Supplier Ledger</b><select class="field" id="sup" aria-label="Supplier"></select><div id="newSup" class="col"><input class="field" id="supName" placeholder="Supplier name" aria-label="Supplier name"><input class="field" id="supNature" placeholder="Business nature, such as Automobile" aria-label="Business nature"></div></div>
+<button class="save" id="save">Save</button></form>
+<div class="row"><input class="field" type="month" id="month" aria-label="Month"><button class="plain" id="csv">Download CSV</button><button class="plain" id="pdf">Download PDF</button></div>
+<div id="report" style="display:flex;flex-direction:column;gap:16px"></div></div></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script><script src="config.js"></script><script>
+const $=i=>document.getElementById(i);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const money=p=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"}).format(p/100);
+const say=(t,ok)=>{$("msg").hidden=!t;$("msg").textContent=t||"";$("msg").className="msg "+(ok?"ok":"bad")};
+let db,me,type="",types=[],rows=[],names={},pending=null,busy=false,seq=0;
+const day=t=>new Date(t).toLocaleDateString("en-GB",{timeZone:"Asia/Kolkata",day:"2-digit",month:"2-digit",year:"numeric"});
+const today=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
+const stamp=d=>!d||d===today()?new Date().toISOString():d+"T12:00:00+05:30";
+function picker(i){const show=()=>$(i.id+"Txt").textContent=i.value?i.value.split("-").reverse().join("/"):"DD/MM/YYYY";i.addEventListener("change",show);i.onclick=()=>{try{i.showPicker()}catch(e){}};show()}
+let sups=[];
+async function loadSups(){
+  const r=await db.from("suppliers").select("id,name,business_nature").order("name");
+  if(r.error)return say("Couldn't load suppliers.");
+  sups=r.data;const keep=$("sup").value;
+  $("sup").replaceChildren(new Option("+ New supplier",""),...sups.map(x=>new Option(x.name+" ("+x.business_nature+")",x.id)));
+  $("sup").value=keep;$("newSup").hidden=!!$("sup").value;
+}
+const thisMonth=()=>new Date().toLocaleDateString("en-CA").slice(0,7);
+
+async function start(){
+  const {data:{session}}=await db.auth.getSession();
+  $("login").hidden=!!session;$("out").hidden=!session;$("app").hidden=true;
+  if(!session)return;
+  const r=await db.from("profiles").select("*");
+  if(r.error)return say("Couldn't connect. Check the internet and reload.");
+  me=r.data.find(p=>p.id===session.user.id);
+  if(!me)return say("This login has no access yet. Ask the owner.");
+  names=Object.fromEntries(r.data.map(p=>[p.id,p.name]));
+  $("who").textContent=me.name+" ("+me.role+")";
+  $("vehicle").value=localStorage.getItem("vehicle")||"";
+  $("month").value=thisMonth();$("app").hidden=false;say("");
+  $("date").value=today();$("date").max=today();picker($("date"));$("tab").hidden=me.role!=="owner";
+  await loadTypes();await loadSups();await load();
+}
+async function loadTypes(){
+  const r=await db.from("expense_types").select("*").order("sort").order("name");
+  if(r.error)return say("Couldn't load the types. Reload the page.");
+  types=r.data.map(t=>t.name);drawTypes();
+}
+function drawTypes(){
+  $("types").replaceChildren(...types.map(t=>{const b=el("button","",t);b.type="button";b.setAttribute("aria-pressed",t===type);b.onclick=()=>{type=t;drawTypes()};return b}));
+  if(me.role==="owner"){const b=el("button","add","+ Add type");b.type="button";b.onclick=()=>$("typeBox").hidden=!$("typeBox").hidden;$("types").append(b);
+    $("manage").replaceChildren(...types.map(t=>{const r=el("div","row");
+      const act=(label,fn)=>{const x=el("button","plain",label);x.type="button";x.onclick=fn;return x};
+      r.append(el("b","",t),act("Edit",async()=>{
+        const n=(prompt("New name for "+t,t)||"").trim().replace(/\s+/g," ");if(!n||n===t)return;
+        if(n.length>24||types.some(o=>o!==t&&o.toLowerCase()===n.toLowerCase()))return say("Use a new name of up to 24 letters.");
+        const q=await db.from("expense_types").update({name:n}).eq("name",t).select();
+        if(q.error||!q.data.length)return say("Type not renamed.");
+        type="";say("Renamed to "+n,true);await loadTypes();load();
+      }),act("Delete",async()=>{
+        if(!confirm("Delete the expense type “"+t+"”?"))return;
+        const q=await db.from("expense_types").delete().eq("name",t).select();
+        if(q.error)return say(q.error.code==="23503"?t+" is used in saved expenses, so it can't be deleted. You can rename it.":"Type not deleted.");
+        type="";say("Deleted "+t,true);loadTypes();
+      }));return r}))}
+}
+$("typeAdd").onclick=async()=>{
+  const name=$("typeName").value.trim().replace(/\s+/g," ");
+  if(!name)return say("Write a name for the new type.");
+  if(types.some(t=>t.toLowerCase()===name.toLowerCase()))return say(name+" is already in the list.");
+  const {error}=await db.from("expense_types").insert({name});
+  if(error)return say("Type not added. Check the internet and try again.");
+  $("typeName").value="";$("typeBox").hidden=true;say("Added "+name,true);loadTypes();
+};
+$("typeName").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("typeAdd").click()}};
+
+$("form").onsubmit=async e=>{
+  e.preventDefault();if(busy)return;
+  const text=$("amount").value.replace(/[,\s₹]/g,""),paise=Math.round(+text*100);
+  if(!type)return say("Tap a type first.");
+  if(!/^\d{1,7}(\.\d{1,2})?$/.test(text)||!paise)return say("Enter the amount, such as 1500 or 250.50.");
+  const rec={type,paise,pay:$("pay").value,vehicle:$("vehicle").value.trim().toUpperCase()};
+  rec.description=$("desc").value.trim();rec.bill_no=$("bill").value.trim();
+  if(rec.pay==="Credit"){
+    let id=$("sup").value;
+    if(!id){
+      const c=await db.rpc("create_supplier",{p_name:$("supName").value,p_nature:$("supNature").value});
+      if(c.error)return say(c.error.message);
+      id=c.data;await loadSups();$("sup").value=id;$("newSup").hidden=true;
+    }
+    rec.supplier_id=id;
+  }
+  const chosen=$("date").value||today(),key=JSON.stringify([rec,chosen]);
+  if(!pending||pending.key!==key)pending={key,id:crypto.randomUUID()};
+  busy=true;$("save").textContent="Saving…";
+  const {error}=await db.from("expenses").insert({id:pending.id,...rec,at:stamp(chosen)});
+  busy=false;$("save").textContent="Save";
+  if(error&&error.code!=="23505")return say("Not saved. Check the internet and tap Save again.");
+  pending=null;localStorage.setItem("vehicle",rec.vehicle);
+  say("Saved: "+type+" "+money(paise),true);type="";$("amount").value=$("bill").value=$("desc").value=$("supName").value=$("supNature").value="";drawTypes();
+  $("month").value=chosen.slice(0,7);load();
+};
+
+async function load(){
+  const n=++seq,[y,m]=($("month").value||thisMonth()).split("-").map(Number);
+  rows=[];$("report").replaceChildren(el("div","empty","Loading…"));$("csv").disabled=$("pdf").disabled=true;
+  const all=[];
+  for(let from=0;;from+=1000){
+    const r=await db.from("expenses").select("*").gte("at",new Date(y,m-1,1).toISOString()).lt("at",new Date(y,m,1).toISOString())
+      .order("at",{ascending:false}).order("id").range(from,from+999);
+    if(n!==seq)return;
+    if(r.error)return $("report").replaceChildren(el("div","empty","Couldn't load entries. Change the month or reload."));
+    all.push(...r.data);if(r.data.length<1000)break;
+  }
+  rows=all;$("csv").disabled=$("pdf").disabled=false;draw();
+}
+function list(title,items){
+  const s=el("section"),u=el("ul");s.append(el("h2","",title));
+  if(!items.length)s.append(el("div","empty","Nothing saved."));else{u.append(...items);s.append(u)}
+  return s;
+}
+function group(title,key){
+  const sum=new Map();
+  rows.filter(x=>!x.cancelled).forEach(x=>sum.set(key(x),(sum.get(key(x))||0)+x.paise));
+  return list(title,[...sum].sort((a,b)=>b[1]-a[1]).map(([k,v])=>{const li=el("li");li.append(el("b","",k),el("span","sum",money(v)));return li}));
+}
+function draw(){
+  const total=rows.reduce((a,x)=>a+(x.cancelled?0:x.paise),0);
+  const items=rows.map(x=>{
+    const li=el("li",x.cancelled?"gone":"");
+    li.append(el("b","",x.type),el("span","sum",money(x.paise)),el("span","meta",[day(x.at),x.pay,x.description,sups.find(p=>p.id===x.supplier_id)?.name,x.vehicle,names[x.user_id],x.cancelled&&"Removed"].filter(Boolean).join(", ")));
+    if(!x.cancelled&&(me.role==="owner"||Date.now()-new Date(x.at)<864e5)){
+      const b=el("button","","Remove");b.type="button";
+      b.onclick=async()=>{
+        if(b.textContent==="Remove")return b.textContent="Tap again to remove";
+        const r=await db.from("expenses").update({cancelled:true}).eq("id",x.id).select();
+        if(r.error||!r.data.length)return say(r.error?r.error.message:"That entry wasn't removed.");
+        load();
+      };li.append(b);
+    }
+    return li;
+  });
+  const parts=[el("div","big","Month total "+money(total)),group("By type",x=>x.type),group("By vehicle",x=>x.vehicle||"No vehicle number")];
+  if(me.role==="owner")parts.push(group("By person",x=>names[x.user_id]||"Unknown"));
+  $("report").replaceChildren(...parts,list("Entries",items));
+}
+$("month").onchange=load;
+$("sup").onchange=()=>$("newSup").hidden=!!$("sup").value;
+$("pay").onchange=()=>{$("credit").hidden=$("pay").value!=="Credit";if(!$("credit").hidden)loadSups()};
+$("tab").onclick=()=>{const open=$("ledger").hidden;$("ledger").hidden=!open;$("main").hidden=open;$("tab").textContent=open?"Back to expenses":"Credit Supplier Ledger";say("");if(open)ledger();else load()};
+async function all(table){const out=[];for(;;){const r=await db.from(table).select("*").order("id").range(out.length,out.length+999);if(r.error)throw r.error;out.push(...r.data);if(r.data.length<1000)return out}}
+const sum=a=>a.reduce((t,x)=>t+x.paise,0);
+async function ledger(openId,from=""){
+  const box=$("ledger");box.replaceChildren(el("div","empty","Loading…"));
+  let ex,pm;
+  try{await loadSups();ex=(await all("expenses")).filter(x=>x.pay==="Credit"&&!x.cancelled);pm=(await all("supplier_payments")).filter(x=>!x.deleted_at)}
+  catch(e){return box.replaceChildren(el("div","empty","Couldn't load the ledger."))}
+  const info=id=>{
+    const buys=ex.filter(x=>x.supplier_id===id).sort((a,b)=>a.at.localeCompare(b.at)),paid=pm.filter(x=>x.supplier_id===id);
+    const credit=sum(buys),done=sum(paid);let left=done;
+    const old=buys.find(x=>(left-=x.paise)<0),age=old?Math.floor((Date.now()-new Date(old.at))/864e5):0;
+    return{buys,paid,credit,done,due:credit-done,text:"Purchases "+money(credit)+", paid "+money(done)+", outstanding "+money(credit-done)+(old?", unpaid since "+day(old.at)+(age>30?" (OVERDUE)":""):"")};
+  };
+  const s=sups.find(x=>x.id===openId);
+  if(!s){
+    box.replaceChildren(el("div","big","Total outstanding "+money(sum(ex)-sum(pm))),...sups.map(x=>{const b=el("button","plain",x.name+", "+x.business_nature+": "+info(x.id).text);b.onclick=()=>ledger(x.id);return b}));
+    if(!sups.length)box.append(el("div","empty","No suppliers yet. Save a Credit expense to add one."));
+    return;
+  }
+  const i=info(s.id);
+  box.innerHTML=`<button class="plain" id="back">All suppliers</button><input class="field" id="eName" aria-label="Supplier name"><input class="field" id="eNature" aria-label="Business nature"><button class="plain" id="eSave">Save supplier details</button><p id="eSum"></p>
+  <b>Make Payment</b><input class="field" id="amt" inputmode="decimal" placeholder="Amount ₹" aria-label="Payment amount">${'<label class="field dp"><span id="pdateTxt"></span> 📅<input type="date" id="pdate" aria-label="Payment date"></label>'}<select class="field" id="mode" aria-label="Payment mode"><option>Cash</option><option>UPI</option><option>Bank</option></select><input class="field" id="ref" placeholder="Reference or remarks (optional)" aria-label="Reference"><button class="save" id="payBtn">Make Payment</button>
+  <b>Statement from</b>${'<label class="field dp"><span id="fromTxt"></span> 📅<input type="date" id="from" aria-label="Statement from date"></label>'}<div class="row"><button class="plain" id="lcsv">Download CSV</button><button class="plain" id="lpdf">Download PDF</button></div><button class="plain" id="del">Delete supplier</button><div style="overflow-x:auto"><table id="tbl"></table></div>`;
+  $("eName").value=s.name;$("eNature").value=s.business_nature;$("eSum").textContent=i.text;
+  $("pdate").value=$("pdate").max=today();$("from").value=from;picker($("pdate"));picker($("from"));
+  $("back").onclick=()=>ledger();$("from").addEventListener("change",()=>ledger(s.id,$("from").value));
+  $("eSave").onclick=async()=>{const r=await db.from("suppliers").update({name:$("eName").value.trim(),business_nature:$("eNature").value.trim()}).eq("id",s.id);if(r.error||!$("eName").value.trim())return say("Details not saved. The name may already be used.");say("Saved",true);ledger(s.id)};
+  let pid=crypto.randomUUID();
+  $("payBtn").onclick=async()=>{
+    const paise=Math.round(+$("amt").value.replace(/,/g,"")*100);if(!(paise>0))return say("Enter the payment amount.");
+    $("payBtn").disabled=true;
+    const r=await db.rpc("record_supplier_payment",{p_id:pid,p_supplier_id:s.id,p_paise:paise,p_pay:$("mode").value,p_paid_at:stamp($("pdate").value),p_reference:$("ref").value.trim()});
+    $("payBtn").disabled=false;if(r.error)return say(r.error.message);
+    say("Payment saved",true);ledger(s.id);
+  };
+  const rows=[...i.buys.map(x=>({at:x.at,text:[x.type,x.description].filter(Boolean).join(": "),v:x.vehicle,ref:x.bill_no,kind:"Credit purchase",cr:x.paise,dr:0})),...i.paid.map(x=>({at:x.paid_at,text:["Payment ("+x.pay+")",x.reference].filter(Boolean).join(": "),v:"",ref:x.reference,kind:"Payment",pid:x.id,cr:0,dr:x.paise}))].sort((a,b)=>a.at.localeCompare(b.at));
+  const line=(c,tag="td")=>{const tr=el("tr");tr.append(...c.map(v=>el(tag,"",v)));$("tbl").append(tr)};
+  const before=r=>from&&new Date(r.at)<new Date(from+"T00:00:00+05:30");
+  let bal=rows.filter(before).reduce((t,r)=>t+r.cr-r.dr,0);const opening=bal,out=[];let bought=0,paidNow=0;
+  line(["Date","Description","Vehicle No.","Debit","Credit","Balance",""],"th");line(["","Opening balance","","","",money(bal)]);
+  rows.filter(r=>!before(r)).forEach(r=>{bal+=r.cr-r.dr;line([day(r.at),r.text,r.v,r.dr?money(r.dr):"",r.cr?money(r.cr):"",money(bal),""]);bought+=r.cr;paidNow+=r.dr;
+    out.push([s.name,day(r.at),r.kind,r.ref||"",[r.text,r.v].filter(Boolean).join(", "),r.cr?num(r.cr):"",r.dr?num(r.dr):"",num(bal)]);
+    if(r.pid){const b=el("button","plain","Delete Payment");b.onclick=async()=>{
+      if(!confirm("Delete the payment of "+money(r.dr)+" dated "+day(r.at)+" to "+s.name+"? The outstanding balance will go up by this amount."))return;
+      b.disabled=true;const q=await db.rpc("delete_supplier_payment",{p_id:r.pid});
+      if(q.error){b.disabled=false;return say(q.error.message)}
+      say("Payment deleted",true);ledger(s.id,from);
+    };$("tbl").lastChild.lastChild.append(b)}
+  });
+  line(["","Closing outstanding","","","",money(bal)]);
+  const head=["Supplier","Date","Type","Bill / Ref No.","Description","Credit Purchase","Payment","Balance"];
+  const totals=[["Opening balance",num(opening)],["Total purchase",num(bought)],["Total payment",num(paidNow)],["Final outstanding",num(bal)]];
+  const title="Supplier Ledger: "+s.name+(from?" from "+from.split("-").reverse().join("/"):""),file="ledger-"+s.name.replace(/\W+/g,"-");
+  $("lcsv").onclick=()=>csvFile(file,[[COMPANY],[title],["Downloaded",day(Date.now())],head,...out,...totals]);
+  $("lpdf").onclick=()=>pdfFile(file,title,head,out,totals);
+  $("del").onclick=async()=>{
+    if(!confirm("Permanently delete supplier “"+s.name+"”? This cannot be undone. It works only if no purchase or payment is linked."))return;
+    const q=await db.rpc("delete_supplier",{p_id:s.id});if(q.error)return say(q.error.message);
+    say("Supplier deleted",true);$("sup").value="";ledger();
+  };
+}
+const COMPANY="Ahmed Sahil";
+const num=p=>(p/100).toFixed(2);
+function csvFile(name,data){
+  const q=v=>{v=String(v??"");if(/^[=+@]|^-(?!\d)/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  const a=el("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+data.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));
+  a.download=name+".csv";a.click();
+}
+function pdfFile(name,title,head,body,totals){
+  if(!window.jspdf)return say("PDF tool didn't load. Check the internet and reload.");
+  const d=new jspdf.jsPDF({orientation:"landscape"});
+  d.setFontSize(16);d.text(COMPANY,14,15);d.setFontSize(11);d.text(title,14,22);d.text("Downloaded "+day(Date.now())+"   Amounts in Rs.",14,28);
+  d.autoTable({startY:33,head:[head],body,styles:{fontSize:8},headStyles:{fillColor:[22,33,45]}});
+  d.autoTable({startY:d.lastAutoTable.finalY+5,body:totals,theme:"plain",styles:{fontStyle:"bold"},tableWidth:90});
+  d.save(name+".pdf");
+}
+function truck(){
+  const head=["Date","Truck Number","Expense Type","Description / Purpose","Amount","Payment Mode","Remarks"];
+  const body=rows.map(x=>[day(x.at),x.vehicle,x.type,x.description,num(x.paise),x.pay,[sups.find(p=>p.id===x.supplier_id)?.name,x.bill_no&&"Bill "+x.bill_no,x.cancelled&&"Removed (not in total)"].filter(Boolean).join(", ")]);
+  const total=num(rows.reduce((t,x)=>t+(x.cancelled?0:x.paise),0)),month=$("month").value.split("-").reverse().join("/");
+  return{head,body,total,title:"Truck Expense Sheet "+month,file:"expenses-"+$("month").value};
+}
+$("csv").onclick=()=>{const t=truck();csvFile(t.file,[[COMPANY],[t.title],["Downloaded",day(Date.now())],t.head,...t.body,["Total","","","",t.total]])};
+$("pdf").onclick=()=>{const t=truck();pdfFile(t.file,t.title,t.head,t.body,[["Total",t.total]])};
+$("login").onsubmit=async e=>{
+  e.preventDefault();
+  const {error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});
+  if(error)return say("Couldn't sign in. Check the email, password and internet.");
+  $("password").value="";say("");start();
+};
+$("out").onclick=async()=>{await db.auth.signOut();location.reload()};
+if(!window.supabase||!window.CONFIG||CONFIG.url.startsWith("PASTE"))say("Setup needed: fill in config.js and check the internet.");
+else{db=supabase.createClient(CONFIG.url,CONFIG.key);start()}
+</script></body></html>
